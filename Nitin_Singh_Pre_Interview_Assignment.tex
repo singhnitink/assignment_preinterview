@@ -1,0 +1,519 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.78in]{geometry}
+\emergencystretch=2em
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=answerblue,citecolor=answerblue,urlcolor=answerblue]{hyperref}
+
+% Color convention: Questions & base prompts in black; Answers in navy blue.
+\definecolor{answerblue}{HTML}{000080}
+
+\newenvironment{questionbox}{%
+  \par\medskip\begingroup\color{black}%
+}{%
+  \par\smallskip\endgroup%
+}
+
+\newenvironment{answer}{%
+  \par\begingroup\color{answerblue}%
+  \captionsetup{font={color=answerblue,small}}%
+}{%
+  \par\endgroup\medskip%
+}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\hyphenation{non-path-o-gen-ic Gram-pos-i-tive}
+
+\title{\textbf{Postdoctoral Pre-Interview Assignment}}
+\author{Nitin Singh}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-2.6em}
+
+\noindent\textbf{Selected Tasks.} Following the assignment instructions (\emph{complete two of the three tasks}), this submission covers \textbf{Task~1} and \textbf{Task~3}. Questions and background text appear in black, while answers, tables, and interpretations appear in navy blue.
+
+\subsection*{Executive Summary}
+\begin{answer}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Host Selection (Task~1).} An 8-strain weighted Multi-Criteria Decision Analysis (MCDA) selects \emph{Escherichia coli} K-12 (curli chassis, score $4.55/5.0$) as the primary host and \emph{Bacillus subtilis} NCIB 3610 (\texttt{comI}$^{\text{Q12L}}$, score $4.05/5.0$) as an endotoxin-free alternative.
+  \item \textbf{Connectome and Positive Benchmarks (Task~3A).} Experimental PDB structures resolve five curli proteins (\texttt{CsgG/F/E/C} and the \texttt{CsgA} fibril core), while AFDB covers unsolved \texttt{CsgB} and full-length \texttt{CsgD}. Local AlphaFold~3 (\texttt{v3.0.0}, 10 complexes, 150 models) reproduces the \texttt{CsgG$_9$} pore ($0.828\text{--}0.872~\text{\AA}$ C$\alpha$ RMSD vs.\ \texttt{6L7C}), blindly recovers isolated \texttt{CsgA-N22} (\texttt{VVPQYG}) in the \texttt{6L7C} pocket across $15/15$ models ($0.63~\text{\AA}$ C$\alpha$ RMSD, $\text{pair ipTM}=0.17$), resolves \texttt{CsgA:CsgB} ($\text{ipTM}=0.70$, $\text{pTM}=0.76$), and validates the \texttt{CsgD} receiver-domain homodimer against \emph{S.~Typhimurium} PDB \texttt{5XP0} ($1.173~\text{\AA}$ dimer C$\alpha$ RMSD across $21/23$ shared interface residues including \texttt{D59}).
+  \item \textbf{STRING~v12.5 Physical Subnetwork.} This network isolates the stable \texttt{CsgG--CsgF--CsgE} ($0.943\text{--}0.999$) and \texttt{CsgA--CsgB} ($0.975$) modules while leaving \texttt{CsgC} disconnected ($0$ experimental or database physical edges despite a $0.981$ functional association), consistent with transient $1:500$ periplasmic inhibition.
+  \item \textbf{Core Part~B Finding (Constraint Map vs.\ AF3 Disagreement).} The \texttt{104-DQWNGKNSE-112} client motif never contacts \texttt{CsgC} in any of the $45$ AF3 models (lying $6.86\text{--}10.28~\text{\AA}$ away in WT). AF3 instead docks \texttt{CsgC} bimodally onto the rigid $\beta$-solenoid ends (\texttt{37--64} and \texttt{130--151}), inverting the expected \texttt{VarDisrupted} and \texttt{VarPreserved} ordering across overlapping ensembles (Mann--Whitney $U$ $p=0.21$ for WT vs.\ \texttt{VarDisrupted}, $p=0.20$ for \texttt{VarDisrupted} vs.\ \texttt{VarPreserved}) via AF3's \texttt{fraction\_disordered} bonus (a $\text{ranking\_score}$ artifact).
+  \item \textbf{Sensitivity and In Vivo Evidence.} Recomputing rSASA across the \texttt{8ENQ} 7-mer, isolated chain D, and \texttt{AF-P28307-F1} shows $84\text{--}90\%$ tier invariance (with \texttt{61--133} invariant and \texttt{N132}/\texttt{Y151} remaining Blue), while published BIND fusions after \texttt{Y151} argue against AF3's C-terminal docking mode.
+  \item \textbf{Decisive Follow-Up.} Pairing $^{15}$N-CsgC NMR chemical shift perturbation (CSP) or HDX-MS using \texttt{104--112} vs.\ \texttt{130--151} peptides with substoichiometric ThT kinetics would directly settle the physiological binding site.
+\end{itemize}
+\end{answer}
+
+% ==============================================================================
+% TASK 1
+% ==============================================================================
+\section*{Task 1. Selection of a Host Organism for \emph{De Novo} Biofilm Design}
+\addcontentsline{toc}{section}{Task 1. Selection of a Host Organism for De Novo Biofilm Design}
+
+\begin{questionbox}
+\noindent\textbf{Background and Objective.} You are asked to identify a suitable microbial strain to serve as a host organism for the design of a de novo biofilm system. The fundamental requirements are that the selected strain must be genetically tractable and capable of being cultivated and producing biofilms under laboratory conditions at scale.
+\end{questionbox}
+
+\subsection*{A. Development of a Strain Selection Pipeline}
+\addcontentsline{toc}{subsection}{Task 1A. Development of a Strain Selection Pipeline}
+
+\begin{questionbox}
+\noindent\textbf{1. Initial database construction.} How would you generate an initial database of candidate biofilm-producing strains? Which sources of information would you use?
+\end{questionbox}
+
+\begin{answer}
+To construct a comprehensive, non-redundant initial database of candidate biofilm-producing microbial strains, information is aggregated across four complementary database layers.
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Taxonomy, Biosafety, and Culture Collection Registries.}
+  \begin{itemize}[itemsep=1pt]
+    \item \emph{BacDive}~\cite{reimer2022} and \emph{DSMZ / ATCC} catalogs provide deposit-verified strains along with Biosafety Level (BSL-1 vs.\ BSL-2+), optimal growth temperatures, oxygen requirements, and standard media formulations.
+    \item \emph{NCBI Taxonomy} and \emph{NCBI RefSeq / GenBank} assembly summaries restrict candidates to strains with complete, annotated reference genomes.
+  \end{itemize}
+  \item \textbf{Matrix Operon and Pathway Repositories.}
+  \begin{itemize}[itemsep=1pt]
+    \item \emph{UniProtKB}~\cite{uniprot2025} and \emph{InterPro / Pfam} are queried for conserved extracellular matrix protein families, including functional amyloids such as curlin CsgA/CsgB~\cite{dueholm2012}, \emph{Bacillus} TasA/TapA, \emph{Pseudomonas} FapC, and polysaccharide synthases such as cellulose BcsA/BcsB, PNAG PgaABCD, and Pel/Psl.
+    \item \emph{KEGG}, \emph{BioCyc}, and \emph{STRING}~\cite{szklarczyk2025} verify operon completeness, transcriptional regulators, and dedicated outer-membrane or Sec/Tat translocation pathways.
+  \end{itemize}
+  \item \textbf{Literature and Biofilm Phenotype Databases.} \emph{NCBI PubMed}, \emph{Europe PMC}, and \emph{OpenAlex} are queried systematically for biofilm-engineering precedents, living materials, surface display platforms, and scale-up fermentation studies.
+  \item \textbf{Structural Coverage Checkpoints.} \emph{RCSB PDB} and \emph{AlphaFold Protein Structure Database (AFDB)}~\cite{varadi2024} are cross-referenced via UniProt accessions to evaluate experimental and predicted structural coverage.
+\end{enumerate}
+\end{answer}
+
+\begin{questionbox}
+\noindent\textbf{2. Selection criteria.} Which parameters would you use to evaluate, filter, and prioritize candidate strains? Briefly explain the scientific rationale behind each parameter and distinguish between essential requirements and desirable characteristics.
+\end{questionbox}
+
+\begin{answer}
+Candidate strains are evaluated using a strict separation between \textbf{Essential} (go/no-go) criteria and \textbf{Desirable} (weighted prioritization) characteristics (Table~\ref{tab:selection_criteria}).
+
+\begin{table}[htbp]
+\color{answerblue}
+\centering
+\caption{Evaluation parameters, tier classification, and scientific rationale for host strain selection.}
+\label{tab:selection_criteria}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{3.95cm} p{1.65cm} Y}
+\toprule
+\textbf{Parameter} & \textbf{Tier} & \textbf{Scientific Rationale} \\
+\midrule
+Biosafety (BSL-1 / non\mbox{-}pathogenic) & Essential & Enables safe benchtop and pilot-scale cultivation (e.g., 1--100~L bioreactors or pellicle trays) without BSL-2 containment overhead and simplifies regulatory translation. \\
+Genetic tractability & Essential & Requires high transformation efficiency, characterized origins of replication, inducible promoters, and scarless genome editing ($\lambda$-Red/CRISPR-Cas9 or homologous recombination). \\
+Cultivability at scale & Essential & Rapid doubling time ($<60$~min), growth on inexpensive chemically defined or semi-defined media (e.g., M9/YESCA/MSgg), and predictable biofilm biomass yield without fastidious co-factors. \\
+Inducible \& stable matrix assembly & Essential & Biofilm formation must be controllable (avoiding premature bioreactor clogging during seed-train growth) and mechanically coherent after induction. \\
+Proteinaceous matrix (1:1 display potential) & Desirable & Protein nanofibers (e.g., CsgA or TasA) permit direct genetic fusion of functional cargos at strict 1:1 stoichiometry, unlike exopolysaccharides (cellulose, alginate) which require secondary covalent or affinity capture. \\
+Clean matrix background & Desirable & Minimal competing native EPS (or facile knockouts such as $\Delta bcsA$ for cellulose) reduces steric occlusion, background binding, and batch-to-batch heterogeneity. \\
+Export pore / folding compatibility & Desirable & Dedicated secretion channels with defined translocation signals and chaperones (e.g., CsgG--CsgE--CsgC) minimize intracellular toxicity and proteolytic degradation. \\
+Endotoxin-free (Gram\mbox{-}positive / GRAS) & Desirable & Eliminates lipopolysaccharide (LPS) pyrogen removal if the engineered biofilm is intended for biomedical, therapeutic, or food-contact applications. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{answer}
+
+\begin{questionbox}
+\noindent\textbf{3. Tools and methodology.} Which databases, computational tools, and methodologies would you use to conduct the strain review, collect relevant information, and systematically filter and rank the candidates?
+\end{questionbox}
+
+\begin{answer}
+A four-stage computational and curation pipeline narrows the initial strain pool.
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Stage 1 (Metadata and Biosafety Funnel).} Query BacDive~\cite{reimer2022} and NCBI Genome metadata via Python APIs to retain BSL-1 strains with complete RefSeq genomes, aerobic or facultative metabolism, and doubling times under $60$~min.
+  \item \textbf{Stage 2 (Functional Operon Verification).} Run \emph{HMMER}~\cite{eddy2011} or \emph{InterProScan} (or query UniProt and InterPro APIs) against proteomes to detect complete structural, secretion, and nucleation operons (e.g., full \texttt{csgBAC}--\texttt{csgDEFG} or \texttt{tapA}--\allowbreak\texttt{sipW}--\allowbreak\texttt{tasA}), discarding cryptic or pseudogenized loci, and map interaction networks via \emph{STRING}~\cite{szklarczyk2025}.
+  \item \textbf{Stage 3 (Automated Literature and Toolkit Mining).} Query PubMed and OpenAlex programmatically for established plasmid toolkits (CRISPR-Cas9, Golden Gate/MoClo parts, inducible promoters) and engineered biofilm precedents.
+  \item \textbf{Stage 4 (Multi-Criteria Decision Analysis, MCDA).} All four Essential parameters (BSL-1 biosafety, baseline genetic tractability, laboratory scalability, and inducible matrix assembly) are applied as pass/fail gates in Stages~1--2. The MCDA therefore ranks only qualified strains across genetic-engineering depth ($w=0.30$), proteinaceous 1:1 programmability ($w=0.25$), scale-up robustness ($w=0.20$), clean-matrix and secretion compatibility ($w=0.15$), and endotoxin-free/GRAS profile ($w=0.10$), audited in RCSB PDB and AFDB~\cite{varadi2024} (Table~\ref{tab:mcda_screening}).
+\end{enumerate}
+
+\begin{table}[htbp]
+\color{answerblue}
+\centering
+\caption{MCDA screening across eight qualified biofilm-forming bacteria (0--5 scale with weighted total).}
+\label{tab:mcda_screening}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X l ccccc c}
+\toprule
+\textbf{Candidate Strain} & \textbf{Matrix System} & \textbf{Tract.} & \textbf{Progr.} & \textbf{Scale} & \textbf{Secr.} & \textbf{Endo./GRAS} & \textbf{MCDA} \\
+ & & ($0.30$) & ($0.25$) & ($0.20$) & ($0.15$) & ($0.10$) & \textbf{Score} \\
+\midrule
+\textbf{\emph{E. coli} K-12} ($\Delta bcsA$ / PHL628) & Curli (\texttt{csg}) & 5 & 5 & 5 & 4 & 2 & \textbf{4.55} \\
+\textbf{\emph{B. subtilis} NCIB 3610} (\texttt{comI}$^{\text{Q12L}}$) & TasA/TapA/BslA & 4 & 3 & 5 & 4 & 5 & \textbf{4.05} \\
+\emph{Vibrio natriegens} & Uncharacterized EPS & 4 & 2 & 5 & 3 & 2 & 3.35 \\
+\emph{Pseudomonas fluorescens} & Fap amyloid & 3 & 4 & 4 & 3 & 2 & 3.35 \\
+\emph{Pseudomonas putida} KT2440 & Pea/Peb/Bcs EPS & 4 & 2 & 4 & 3 & 2 & 3.15 \\
+\emph{Lactococcus lactis} & Surface pili/EPS & 3 & 2 & 4 & 3 & 5 & 3.15 \\
+\emph{Caulobacter crescentus} & Holdfast / S-layer & 3 & 2 & 3 & 3 & 2 & 2.65 \\
+\emph{Komagataeibacter xylinus} & Bacterial cellulose & 1 & 1 & 3 & 2 & 5 & 1.95 \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\raggedright\scriptsize\emph{Note.} Scores (0--5) are expert-assigned from Stage~1--3 evidence rather than directly measured quantities. The ranking depends on the chosen weights. Under a biomedical or therapeutic weighting prioritizing endotoxin-free production (Endotoxin/GRAS $0.30$, tractability $0.25$, programmability $0.20$, scale-up $0.15$, secretion $0.10$), \emph{B.~subtilis} NCIB 3610 ($4.25$) overtakes \emph{E.~coli} K-12 ($4.00$).
+\end{table}
+\end{answer}
+
+\subsection*{B. Candidate Selection and Structural Characterization}
+\addcontentsline{toc}{subsection}{Task 1B. Candidate Selection and Structural Characterization}
+
+\begin{questionbox}
+\noindent\textbf{4. Candidate selection.} Based on your proposed selection criteria, identify two promising strains. Briefly justify your selection and discuss their respective advantages and limitations.
+\end{questionbox}
+
+\begin{answer}
+\paragraph{Candidate 1 (Primary Host, MCDA $4.55$), \emph{Escherichia coli} K-12 Engineered Curli Chassis.}
+Using MG1655 $\Delta bcsA$, PHL628 \emph{ompR234}, or MC4100 $\Delta csgBACDEFG$ PQN4-style platforms, \emph{E. coli} K-12 is the best-characterized chassis for Biofilm-Integrated Nanofiber Display (BIND, Nguyen \emph{et al.}~\cite{nguyen2014}) and engineered curli biomaterials (Van Gerven \emph{et al.}~\cite{vangerven2014}).
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Advantages.} It offers exceptional genetic tractability (scarless $\lambda$-Red and CRISPR-Cas9 editing, plus standardized promoter and RBS libraries), BSL-1 safety, strict 1:1 genetic fusion of peptides and small domains onto CsgA, clean matrix isolation via $\Delta bcsA$ cellulose knockout, high-resolution structural knowledge of the entire secretion and fibril assembly machinery, and inexpensive, scalable cultivation in YESCA or defined media.
+  \item \textbf{Limitations.} Its Gram-negative outer membrane contains lipopolysaccharide (LPS) endotoxin. Commercial endotoxin-attenuated hosts such as ClearColi are BL21(DE3) B-strain derivatives expressing lipid IV$_{\text{A}}$ that fail to activate TLR4, so they are neither K-12 nor strictly LPS-free (Mamat \emph{et al.}~\cite{mamat2015}), requiring transfer of the K-12 curli chassis or downstream purification for clinical use. In addition, the CsgG secretion pore constriction is $\sim 0.9$~nm (Goyal \emph{et al.}~\cite{goyal2014}), which imposes size and folding constraints on direct CsgA fusions, and wild-type curli transcription is repressed at $37\,^\circ\text{C}$ unless controlled via synthetic promoters or \emph{ompR234}.
+\end{itemize}
+
+\paragraph{Candidate 2 (Alternative Host, MCDA $4.05$), \emph{Bacillus subtilis} (Undomesticated NCIB 3610 \texttt{comI}$^{\text{Q12L}}$ / DK1042 or Biofilm-Restored 168).}
+\emph{B. subtilis} forms robust pellicle and colony biofilms built on TasA fibers (UniProt \texttt{P54507}, PDB \texttt{5OF1} X-ray $1.56~\text{\AA}$, Diehl \emph{et al.}~\cite{diehl2018}, and \texttt{8AUR} cryo-EM $3.47~\text{\AA}$, B\"ohning \emph{et al.}~\cite{bohning2022}), anchored by TapA (\texttt{P40949}, PDB \texttt{6HQC} and \texttt{8AIF}, Roske \emph{et al.}~\cite{roske2023}), processed by SipW (\texttt{P54506}), coated by BslA (\texttt{P71014}, PDB \texttt{4BHU}), and embedded in EPS (\texttt{epsA--O}). Physiological TasA filaments assemble via donor-strand exchange rather than cross-$\beta$ amyloid stacking, and genetically most of TapA is dispensable for colony architecture (Earl \emph{et al.}~\cite{earl2020}).
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Advantages.} It is Gram-positive, endotoxin-free, and Generally Recognized As Safe (GRAS), with well-established industrial fermentation scale-up, direct protein secretion across a single cytoplasmic membrane without an outer-membrane constriction barrier, and tunable amphiphilic surface properties provided by BslA.
+  \item \textbf{Limitations.} Undomesticated NCIB 3610 has poor natural competence due to plasmid-encoded ComI, requiring the \texttt{comI}$^{\text{Q12L}}$ point mutation (strain DK1042, Konkol \emph{et al.}~\cite{konkol2013}) rather than standard laboratory 168, which carries \emph{sfp}, \emph{epsC}, \emph{degQ}, and \emph{swrA} biofilm lesions. High native extracellular protease secretion also degrades exposed fusion tags unless multi-protease knockouts are used, and there are fewer standardized 1:1 stoichiometric display precedents than for \emph{E. coli} CsgA.
+\end{itemize}
+
+\textbf{Decision.} \emph{Escherichia coli} K-12 (curli platform) is selected as the primary host for machinery characterization (Task~1B.5) and computational redesign (Task~3).
+\end{answer}
+
+\begin{questionbox}
+\noindent\textbf{5. Biofilm machinery characterization.} For one of the selected strains, identify key proteins, describe their functions, retrieve experimental PDB structures, use AlphaFold where unavailable, and clearly distinguish experimental from predicted structures.
+\end{questionbox}
+
+\begin{answer}
+The \emph{E. coli} K-12 curli machinery comprises seven core proteins encoded by the divergent \emph{csgBAC} and \emph{csgDEFG} operons (Table~\ref{tab:curli_machinery}). Experimental PDB structures resolve five \emph{E. coli} components (\texttt{CsgG}, \texttt{CsgF}, \texttt{CsgE}, \texttt{CsgC}, and the \texttt{CsgA} fibril core), along with the \emph{Salmonella Typhimurium} homolog of the \texttt{CsgD} receiver domain (\texttt{5XP0}, 87.9\% identity over residues \texttt{11--142}, Wen \emph{et al.}~\cite{wen2017}). AlphaFold~DB (AFDB~\cite{varadi2024}) provides full-length models where \emph{E. coli} PDB coordinates are absent (\texttt{CsgB} and full-length \texttt{CsgD}) and captures monomeric disorder absent from fibril or complex structures (\texttt{CsgA} N22 tail and free \texttt{CsgF}). All seven AFDB entries are included in Table~\ref{tab:curli_machinery} via \path{scripts/analyze_afdb.py}.
+
+\scriptsize
+\begin{longtable}{L{1.15cm} L{1.2cm} L{0.9cm} L{3.25cm} L{3.9cm} L{4.15cm}}
+\caption{Verified UniProtKB, experimental PDB, and AlphaFold DB (\texttt{model\_v6}) characterization of \emph{E. coli} K-12 curli machinery.}
+\label{tab:curli_machinery} \\
+\toprule
+\textbf{Protein} & \textbf{UniProt} & \textbf{Len (Sig.)} & \textbf{Biological Function} & \textbf{Experimental PDB Structures (Method, Res.)} & \textbf{AlphaFold DB Model (pLDDT / PAE Domains)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Protein} & \textbf{UniProt} & \textbf{Len (Sig.)} & \textbf{Biological Function} & \textbf{Experimental PDB Structures (Method, Res.)} & \textbf{AlphaFold DB Model (pLDDT / PAE Domains)} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{6}{r}{\emph{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\textbf{CsgA} & \texttt{P28307} & 151 aa (1--20) & Major curlin subunit. N22 signal (21--42) targets CsgG/E, and five cross-$\beta$ repeats (R1--R5) form extracellular amyloid fibers. & \texttt{8ENQ} (Cryo-EM fibril, 3.60~\AA), \texttt{8ENR} (3.80~\AA), \texttt{6L7C} (N22 in CsgFG pore, 3.34~\AA), \texttt{6G8C/D/E}, \texttt{6G9G} (X-ray peptide fibrils, 1.60--1.85~\AA). & \textbf{Predicted monomer} (\texttt{AF-P28307-F1}), pLDDT 81.12 (19.2\% $<50$, 62.3\% $>90$), Mean PAE 9.28~\AA, 1 rigid domain (49--151, R1--R5 $\beta$-solenoid), disordered N22 tail. \\
+\textbf{CsgB} & \texttt{P0ABK7} & 151 aa (1--21) & Minor curlin nucleator tethered at cell surface via CsgF, templating cross-$\beta$ polymerization of secreted CsgA. & \emph{None available in RCSB PDB.} & \textbf{Predicted monomer} (\texttt{AF-P0ABK7-F1}), pLDDT 77.94 (21.2\% $<50$, 53.0\% $>90$), Mean PAE 10.85~\AA, 1 rigid domain (44--151, $\beta$-solenoid), disordered N-term. \\
+\textbf{CsgC} & \texttt{P52107} & 110 aa (1--8) & Periplasmic Ig-like $\beta$-sandwich chaperone and potent substoichiometric inhibitor ($1:500$) preventing premature CsgA amyloidogenesis. & \texttt{2Y2T} (X-ray reduced, 2.30~\AA), \texttt{2Y2Y} (X-ray oxidized, 2.00~\AA). & \textbf{Predicted} (\texttt{AF-P52107-F1}), pLDDT 91.31 (85.5\% $>90$), Mean PAE 5.79~\AA, 1 rigid domain (9--106). \\
+\textbf{CsgD} & \texttt{P52106} & 216 aa (None) & Cytoplasmic LuxR/FixJ master transcriptional activator of \emph{csgBAC} and biofilm genes. & \emph{No E.~coli PDB.} \textbf{\emph{S.~Typhimurium}} receiver domain \texttt{5XP0} (X-ray, 2.00~\AA, Wen \emph{et al.}~\cite{wen2017}, 87.9\% id.\ over 11--142). & \textbf{Predicted full-length} (\texttt{AF-P52106-F1}), pLDDT 86.12 (62.0\% $>90$), Mean PAE 14.20~\AA, \textbf{2 rigid domains}, Dom.\ 1 (8--142, receiver) and Dom.\ 2 (155--214, HTH DNA-binding). \\
+\textbf{CsgE} & \texttt{P0AE95} & 129 aa (1--22) & Periplasmic specificity factor forming a nonameric cap closing the CsgG periplasmic vestibule ($\sim 24{,}000~\text{\AA}^3$ chamber) to gate CsgA secretion. & \texttt{2NA4} (Solution NMR of W48A/F79A monomer). & \textbf{Predicted monomer} (\texttt{AF-P0AE95-F1}), pLDDT 84.38 (51.9\% $>90$), Mean PAE 11.87~\AA, 1 rigid domain (29--120). \\
+\textbf{CsgF} & \texttt{P0AE98} & 138 aa (1--19) & Outer-membrane adaptor that inserts its N-terminus into the CsgG nonamer to form a dual-constriction pore and anchor CsgB externally. & \texttt{6LQH} (2.94~\AA), \texttt{6L7A} (3.38~\AA), \texttt{6L7C} (3.34~\AA), \texttt{6SI7} (3.40~\AA) Cryo-EM CsgFG, and \texttt{5M1U} (NMR in micelles). & \textbf{Predicted monomer} (\texttt{AF-P0AE98-F1}), pLDDT 72.62 (7.2\% $>90$), Mean PAE 20.99~\AA, \emph{no rigid monomer domain} (undergoes coupled folding upon binding CsgG). \\
+\textbf{CsgG} & \texttt{P0AEA2} & 277 aa (1--15) & Outer-membrane lipoprotein forming a nonameric 36-stranded $\beta$-barrel secretion channel with a 0.9-nm F/N/Y constriction ring. & \texttt{4UV2} (X-ray pre-pore, 2.80~\AA), \texttt{4UV3} (X-ray membrane, 3.59~\AA), and Cryo-EM \texttt{6LQH}, \texttt{6L7A/C}, \texttt{6SI7}, \texttt{7BRM}. & \textbf{Predicted monomer} (\texttt{AF-P0AEA2-F1}), pLDDT 90.06 (70.0\% $>90$), Mean PAE 10.66~\AA, 1 rigid domain (29--272). \\
+\end{longtable}
+\normalsize
+
+\noindent\textbf{Distinction Between Experimental and Predicted Structures, Plus Non-\emph{csg} Machinery.}
+Experimental structures directly resolve the oligomeric outer-membrane pore (\texttt{4UV2} non-lipidated pre-pore, \texttt{4UV3} membrane-bound, \texttt{6LQH}, and \texttt{6SI7}), the N22 pockets (\texttt{6L7C}), the CsgA fibril core (\texttt{8ENQ}), soluble \texttt{CsgC} (\texttt{2Y2T}/\texttt{2Y2Y}), monomeric \texttt{CsgE} (\texttt{2NA4}), micelle-bound \texttt{CsgF} (\texttt{5M1U}), and the homologous \emph{S.~Typhimurium} \texttt{CsgD} receiver-domain dimer (\texttt{5XP0}). Full-length \texttt{CsgB}, full-length \texttt{CsgD} (including the C-terminal HTH DNA-binding domain), and disordered isolated states of \texttt{CsgA} N22 and free \texttt{CsgF} rely on AFDB and AlphaFold~3 predictions. \emph{Components outside the \texttt{csg} operons} are equally essential \emph{in vivo}. All secreted curli subunits (\texttt{CsgA/B/C/E/F/G}) cross the inner membrane via the \textbf{SecYEG} translocon, while \texttt{CsgG} is a lipoprotein inserted into the outer membrane via the \textbf{BAM} complex. Periplasmic proteostasis is enforced by proteases \textbf{Prc}~\cite{sugimoto2025} and \textbf{DegP}, and related Enterobacteriaceae employ the CsgC-like paralog \textbf{CsgH}~\cite{hawthorne2016}. Only \texttt{CsgA} carries experimental signal-peptide cleavage evidence (\texttt{ECO:0000269}) in UniProtKB, and \texttt{CsgC} uses mature residues \texttt{9--110} per UniProt.
+\end{answer}
+
+% ==============================================================================
+% TASK 3
+% ==============================================================================
+\section*{Task 3. Computational Analysis and Design of the Curli Biofilm System}
+\addcontentsline{toc}{section}{Task 3. Computational Analysis and Design of the Curli Biofilm System}
+
+\subsection*{A. Construction of a Structural Connectome}
+\addcontentsline{toc}{subsection}{Task 3A. Construction of a Structural Connectome}
+
+\begin{questionbox}
+\noindent\textbf{1. Identification of system components and structural prediction.} Identify the curli protein components and conduct a folding campaign for individual proteins and biologically relevant complexes using experimental structures or AlphaFold~3.
+\end{questionbox}
+
+\begin{answer}
+The \emph{E. coli} K-12 curli network comprises seven core proteins (\texttt{CsgA--CsgG}), and the structural campaign integrates four evidence streams.
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Experimental Structures from RCSB PDB.} These include \texttt{4UV2/4UV3} (CsgG pre-pore/membrane, $2.80/3.59~\text{\AA}$), \texttt{6L7C} (CsgG$_9$:CsgF$_9$:CsgA-N22 cryo-EM, $3.34~\text{\AA}$, Yan \emph{et al.}~\cite{yan2020}), \texttt{6SI7} (CsgG$_9$:CsgF$_9$, $3.40~\text{\AA}$, Van der Verren \emph{et al.}~\cite{vanderverren2020}), \texttt{6LQH} ($2.94~\text{\AA}$, Zhang \emph{et al.}~\cite{zhang2020}), \texttt{8ENQ} (CsgA 7-mer cryo-EM fibril, $3.60~\text{\AA}$, Bu \emph{et al.}~\cite{bu2024}), \texttt{2NA4} (CsgE W48A/F79A NMR, Shu \emph{et al.}~\cite{shu2016}), \texttt{5M1U} (CsgF micelle NMR, Schubeis \emph{et al.}~\cite{schubeis2018}), \texttt{2Y2T}/\texttt{2Y2Y} (CsgC reduced/oxidized X-ray, $2.30/2.00~\text{\AA}$, Taylor \emph{et al.}~\cite{taylor2011}), and \emph{S.~Typhimurium} \texttt{5XP0} (CsgD receiver-domain dimer, $2.00~\text{\AA}$, Wen \emph{et al.}~\cite{wen2017}).
+  \item \textbf{AlphaFold DB Models~\cite{varadi2024}.} These cover cases where \emph{E. coli} PDB entries are absent (\texttt{CsgB} \texttt{AF-P0ABK7-F1} and full-length \texttt{CsgD} \texttt{AF-P52106-F1}) or where fibril and complex cryo-EM omits the monomeric or disordered state (\texttt{CsgA} \texttt{AF-P28307-F1} and free \texttt{CsgF} \texttt{AF-P0AE98-F1}).
+  \item \textbf{STRING~v12.5 Physical and Functional Mapping~\cite{szklarczyk2025}.} Queried across \texttt{511145.b1037--b1043}, Figure~\ref{fig:string_net} shows the STRING~v12.5 \emph{physical subnetwork} (confidence view). It recovers thick high-confidence physical edges for \texttt{CsgG--CsgF} ($0.999$), \texttt{CsgG--CsgE} ($0.995$), \texttt{CsgA--CsgB} ($0.975$), and \texttt{CsgF--CsgE} ($0.943$), plus weaker links for \texttt{CsgF--CsgB} ($0.642$), \texttt{CsgE--CsgB} ($0.479$), \texttt{CsgE--CsgA} ($0.433$), and \texttt{CsgD--CsgF}. Notably, \texttt{CsgC} is completely isolated in the physical subnetwork ($0$ experimental or database physical edges despite a $0.981$ functional association with \texttt{CsgA}), consistent with a transient, substoichiometric ($1:500$) inhibitory mode and the absence of a solved co-complex PDB structure, which directly motivates Part~B.
+  \item \textbf{Local AlphaFold 3 Multimer Campaign (10 Complexes, 150 Models).} Predictions were executed locally using AlphaFold~3~\cite{abramson2024} (\texttt{v3.0.0}, Singularity container under academic weights terms, \path{scripts/run_af3_local.sh}, \path{scripts/af3_curli_complexes.json}) rather than the public AlphaFold Server, because the public server is limited to 5 samples per job without explicit multi-seed control ($3\text{ seeds} \times 5\text{ samples} = 15$ models per complex).
+  \begin{itemize}[itemsep=1pt]
+    \item \emph{Binary and inhibitor complexes (75 models across 5 complexes).} Three \texttt{CsgA:CsgC} ensembles (\texttt{WT}, \texttt{VarDisrupted}, and \texttt{VarPreserved} in Part~B), \texttt{CsgA:CsgB} ($\text{ipTM}=0.70$, $\text{pTM}=0.76$), and the \texttt{CsgD} homodimer ($\text{ipTM}=0.56$, $\text{pTM}=0.60$).
+    \item \emph{Nonameric translocon and adaptor tests (75 models across 5 complexes).} \texttt{CsgG$_9$:CsgF$_9$:CsgA} (3,560 tokens), blind template-free-ligand \texttt{CsgG$_9$:CsgF$_9$:CsgA-N22} (3,451 tokens, \texttt{N22} empty templates, pre-2019 pore templates \texttt{4R1K}/\texttt{3AIX}/\texttt{2IO4}), \texttt{CsgG$_9$:CsgE$_9$} (3,321 tokens), standalone \texttt{CsgE$_9$} (963 tokens), and 1:1 \texttt{CsgF:CsgB} (249 tokens).
+  \end{itemize}
+\end{enumerate}
+\end{answer}
+
+\begin{questionbox}
+\noindent\textbf{2. Structural connectome table.} Construct a structural connectome table summarizing structures, interaction partners, predicted complexes, and confidence scores, separating experimental from computational evidence.
+\end{questionbox}
+
+\begin{answer}
+To separate experimental building blocks from predicted complexes cleanly, Table~\ref{tab:connectome_exp} summarizes each curli node's compartment, STRING~v12.5 scores, experimental PDBs, and AFDB monomer metrics, while Table~\ref{tab:connectome_af3} reports all ten executed AlphaFold~3 multimer ensembles.
+
+\scriptsize
+\begin{longtable}{L{1.0cm} L{2.35cm} L{3.15cm} L{3.65cm} L{4.35cm}}
+\caption{Curli component inventory integrating compartment roles, STRING~v12.5 functional and physical scores, experimental PDB structures, and AFDB monomer confidence.}
+\label{tab:connectome_exp} \\
+\toprule
+\textbf{Node} & \textbf{Compartment \& Role} & \textbf{STRING Partners (Func. / Phys.)} & \textbf{Experimental Structure (PDB)} & \textbf{AFDB Monomer (\texttt{model\_v6})} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Node} & \textbf{Compartment \& Role} & \textbf{STRING Partners (Func. / Phys.)} & \textbf{Experimental Structure (PDB)} & \textbf{AFDB Monomer (\texttt{model\_v6})} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{CsgD} & Cytoplasm, \emph{csgBAC} activator & \emph{csgBAC} DNA, CsgE/F/G (0.997--0.999 func.) & \emph{S.~Typhimurium} \texttt{5XP0} (receiver dimer, 2.00~\AA) & \texttt{AF-P52106-F1}, pLDDT 86.12, 2 rigid domains (8--142, 155--214). \\
+\textbf{CsgC} & Periplasm, amyloid inhibitor & CsgA (0.981 func.), CsgB (0.975 func.) & \texttt{2Y2T} (2.30~\AA), \texttt{2Y2Y} (2.00~\AA) & PDB primary (\texttt{AF-P52107-F1}, pLDDT 91.31). \\
+\textbf{CsgE} & Periplasm, specificity cap & CsgG (0.999/0.995), CsgF (0.999/0.943), CsgA (0.958/0.433) & \texttt{2NA4} (NMR W48A/F79A monomer) & PDB primary (\texttt{AF-P0AE95-F1}, pLDDT 84.38). \\
+\textbf{CsgG} & OM, 36-strand $\beta$-barrel pore & CsgF (0.999/0.999), CsgE (0.999/0.995), CsgA (0.991 func.) & \texttt{4UV2/4UV3} (2.80/3.59~\AA), \texttt{6LQH}, \texttt{6L7A/C}, \texttt{6SI7} & PDB primary (\texttt{AF-P0AEA2-F1}, pLDDT 90.06). \\
+\textbf{CsgF} & OM extracellular pore adaptor & CsgG (0.999/0.999), CsgE (0.999/0.943), CsgB (0.993/0.642) & \texttt{6LQH} (2.94~\AA), \texttt{6L7C} (3.34~\AA), \texttt{6SI7} (3.40~\AA), \texttt{5M1U} & \texttt{AF-P0AE98-F1}, pLDDT 72.62, PAE 20.99~\AA\ (disordered free). \\
+\textbf{CsgB} & Cell surface, amyloid nucleator & CsgA (0.999/0.975), CsgF (0.993/0.642) & \emph{None} (No PDB entry) & \texttt{AF-P0ABK7-F1}, pLDDT 77.94, 1 domain (44--151). \\
+\textbf{CsgA} & Extracellular fibril subunit & CsgB (0.999/0.975), CsgG (0.991 func.), CsgC (0.981 func.) & \texttt{8ENQ} (Cryo-EM 7-mer, 3.60~\AA), \texttt{6L7C} (N22), \texttt{6G8C--6G9G} & \texttt{AF-P28307-F1}, pLDDT 81.12, 1 domain (49--151). \\
+\end{longtable}
+
+\begin{longtable}{L{2.9cm} L{1.3cm} L{1.45cm} L{1.15cm} L{1.45cm} L{6.15cm}}
+\caption{Executed AlphaFold~3 (\texttt{v3.0.0}) multimer campaign (15 models per complex, 150 models total).}
+\label{tab:connectome_af3} \\
+\toprule
+\textbf{Predicted Complex} & \textbf{Clash-Free} & \textbf{ipTM top (mean)} & \textbf{pTM top} & \textbf{$\min$ PAE} & \textbf{Structural Verdict \& Experimental Comparison} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Predicted Complex} & \textbf{Clash-Free} & \textbf{ipTM top (mean)} & \textbf{pTM top} & \textbf{$\min$ PAE} & \textbf{Structural Verdict \& Experimental Comparison} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\textbf{CsgA:CsgB} (1:1) & 15/15 & 0.70 (0.644) & 0.76 & $2.82~\text{\AA}$ & \textbf{Resolved.} Coaxial R5-on-R1 cross-$\beta$ stacking. \\
+\textbf{CsgD} homodimer & 15/15 & 0.56 (0.544) & 0.60 & $3.71~\text{\AA}$ & \textbf{Validated on \texttt{5XP0}.} $1.173~\text{\AA}$ dimer C$\alpha$ RMSD ($269$ C$\alpha$), $21/23$ shared interface residues incl.\ \texttt{D59}, with HTH domains free without DNA. \\
+\textbf{CsgG$_9$:CsgF$_9$:CsgA} & 15/15 & 0.67 (0.652) & 0.69 & $4.97~\text{\AA}$ & \textbf{Core pore resolved.} \texttt{CsgG$_9$} C$\alpha$ RMSD $0.872~\text{\AA}$ vs.\ \texttt{6L7C} and \texttt{CsgF} \texttt{1--36} inserted, while full-length \texttt{CsgA} stays unpositioned ($\text{pair ipTM} \le 0.13$). \\
+\textbf{CsgG$_9$:CsgF$_9$:CsgA-N22} (blind) & 15/15 & 0.77 (0.740) & 0.78 & $17.08~\text{\AA}$ & \textbf{Short-motif pore pocket recovered.} \texttt{CsgG$_9$} $0.828~\text{\AA}$, \texttt{CsgF} \texttt{1--36} $1.267~\text{\AA}$, and \texttt{VVPQYG} $0.63~\text{\AA}$ C$\alpha$ RMSD vs.\ \texttt{6L7C} ($15/15$ models, $0.57\text{--}1.32~\text{\AA}$, $\text{N22 pair ipTM}=0.17$ from $9$-fold degeneracy). \\
+\textbf{CsgG$_9$:CsgE$_9$} & 10/15 & 0.45 & 0.49 & $23.35~\text{\AA}$ & \textbf{AF3 fails to predict assembly.} 5/15 clash rejections, lacking the cryo-EM CsgE nonamer cap~\cite{zhang2020}. \\
+\textbf{Standalone CsgE$_9$} & 15/15 & 0.16 & 0.24 & $\ge 17.6~\text{\AA}$ & \textbf{AF3 fails to predict nonamer.} Monomers fold ($\text{chain\_ptm}=0.70$) without oligomerization. \\
+\textbf{1:1 CsgF:CsgB} & 15/15 & 0.27 (0.172) & 0.52 & $11.12~\text{\AA}$ & \textbf{Unresolved.} Free 1:1 \texttt{CsgF} remains disordered ($\text{chain\_ptm}=0.34$). \\
+\textbf{WT CsgA:CsgC} & 15/15 & 0.71 (0.595) & 0.77 & $3.60~\text{\AA}$ & \textbf{Off-motif bimodal.} Docks on R1/R5 edges ($0/15$ models contact \texttt{104--112}). \\
+\textbf{VarDisrupted:CsgC} & 15/15 & 0.63 (0.559) & 0.73 & $5.00~\text{\AA}$ & \textbf{Not disrupted ($\Delta=-0.08$).} Docks on N-terminal R1 edge ($0/15$ motif contacts). \\
+\textbf{VarPreserved:CsgC} & 15/15 & 0.56 (0.538) & 0.69 & $6.80~\text{\AA}$ & \textbf{Ranking artifact ($\Delta=-0.15$).} Top rank boosted by \texttt{fraction\_disordered} (max ipTM $=0.61$). \\
+\end{longtable}
+\normalsize
+\end{answer}
+
+\begin{questionbox}
+\noindent\textbf{3. Structural visualization.} Generate a PyMOL session presenting the structural connectome of the curli system with a reusable script, organized grouping, naming, and rendering settings.
+\end{questionbox}
+
+\begin{answer}
+A reusable PyMOL~\cite{pymol} script (\path{scripts/render_curli_connectome.py}) builds an organized, compartment-grouped PyMOL session (\path{figures/curli_connectome.pse}) and 300-dpi ray-traced render (Figure~\ref{fig:connectome}), paired with the STRING~v12.5 physical interaction subnetwork (Figure~\ref{fig:string_net}). Structures are grouped into \path{01_Cytoplasmic_Regulator}, \path{02_Periplasmic_Chaperones} (with \texttt{CsgE\_2NA4} and \texttt{CsgC\_2Y2T} cleanly separated along Z in both the interactive session and render), \path{03_OM_Translocon_6L7C}, and \path{04_Extracellular_Matrix}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/curli_connectome.png}
+  \caption{PyMOL structural connectome of the \emph{E. coli} K-12 curli machinery (\texttt{figures/curli\_connectome.pse}), visually distinguishing experimental RCSB PDB coordinates (solid borders) from predicted AlphaFold DB models (dashed borders). Shown from left to right are cytoplasmic CsgD (\texttt{AF-P52106-F1}, dashed), periplasmic CsgE (\texttt{2NA4}) and CsgC (\texttt{2Y2T}), the outer-membrane nonameric translocon \texttt{6L7C} (CsgG marine, CsgF cyan, bound CsgA-N22 red spheres), surface-anchored CsgB (\texttt{AF-P0ABK7-F1}, dashed), and the extracellular 7-subunit CsgA fibril (\texttt{8ENQ}) with \texttt{104-DQWNGKNSE-112} on chain D.}
+  \label{fig:connectome}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/string_curli_physical_network.png}
+  \caption{STRING~v12.5 physical interaction subnetwork (confidence view) for \emph{E. coli} K-12 curli proteins (\texttt{csgA--csgG} and \texttt{511145.b1037--b1043}), separating the stable \texttt{CsgG--CsgF--CsgE} and \texttt{CsgA--CsgB} complexes from isolated \texttt{CsgC}.}
+  \label{fig:string_net}
+\end{figure}
+\end{answer}
+
+\clearpage
+\begin{questionbox}
+\noindent\textbf{4. Scientific rationale.} Briefly explain the rationale behind your computational pipeline, methodological choices, and criteria for evaluating the predicted interactions.
+\end{questionbox}
+
+\begin{answer}
+The hybrid pipeline uses experimental PDB coordinates wherever available (\texttt{6L7C}, \texttt{8ENQ}, \texttt{2Y2T}, \texttt{2NA4}, and \texttt{5XP0} as a homologous benchmark), draws on AFDB models only for unsolved proteins or disordered segments, and targets local AlphaFold~3~\cite{abramson2024} multimer co-folding to uncharacterized complexes. Predicted complexes are evaluated against four pre-registered criteria, requiring (i) $\text{ipTM} \ge 0.75$ for stable complexes ($\ge 0.55$ for transient encounters), (ii) $\text{pTM} \ge 0.70$, (iii) cross-chain interface $\text{PAE} < 5.0~\text{\AA}$ at functional contacts, and (iv) clash-free geometry consistent with experimental restraints. Within this campaign, $\text{ipTM}=0.56$ corresponded to a $1.173~\text{\AA}$-accurate dimer interface (\texttt{CsgD}/\texttt{5XP0}), demonstrating empirically that $\text{ipTM}$ differences of $0.08\text{--}0.15$ in the $0.5\text{--}0.7$ range carry no reliable information about interface correctness.
+
+Across the 10 complexes (150 models), the campaign yields the following outcomes.
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{\texttt{CsgG$_9$:CsgF$_9$:CsgA} Positive Pore Benchmark (15/15 clash-free).} This run recovers the experimental \texttt{CsgG$_9$} ring to $0.872~\text{\AA}$ C$\alpha$ RMSD vs.\ \texttt{6L7C} and inserts \texttt{CsgF} \texttt{1--36} ($\min\text{PAE}=4.97~\text{\AA}$, pair $\text{ipTM}=0.50$), while disordered \texttt{CsgF} C-termini (\texttt{37--119}, pLDDT 45.08) and full-length \texttt{CsgA} remain unpositioned ($\text{CsgG--CsgA}$ pair $\text{ipTM}=0.12\text{--}0.13$).
+  \item \textbf{\texttt{CsgG$_9$:CsgF$_9$:CsgA-N22} Blind Short-Motif Benchmark (15/15 clash-free).} Isolating \texttt{CsgA-N22} (empty \texttt{N22} template list and pre-2019 pore templates) removes the pre-folded $\beta$-solenoid steric block and restores native \texttt{6L7C} pocket docking in $15/15$ models ($\text{ipTM}=0.77$, $\text{pTM}=0.78$, \texttt{CsgG$_9$} $0.828~\text{\AA}$, \texttt{CsgF} \texttt{1--36} $1.267~\text{\AA}$, and \texttt{VVPQYG} $0.63~\text{\AA}$ C$\alpha$ RMSD vs.\ \texttt{6L7C} [$0.57\text{--}1.32~\text{\AA}$], recovering $18/18$ pocket contact residues). Notably, \texttt{N22} still receives weak pair scores ($\text{pair ipTM}=0.12\text{--}0.19$, $\min\text{PAE}=16.85\text{--}23.16~\text{\AA}$, tail pLDDT $30.5$) because $9$-fold ring symmetry splits chain attribution across equivalent pockets.
+  \item \textbf{\texttt{CsgA:CsgB} Nucleation Heterodimer (15/15 clash-free).} Resolved across all four criteria ($\text{ipTM}=0.70$, mean $0.644 \pm 0.028$, $\text{pTM}=0.76$, $\min\text{PAE}=2.82~\text{\AA}$), coaxially stacking \texttt{CsgA} R5 (\texttt{130--151}) onto \texttt{CsgB} R1 (\texttt{42--64}).
+  \item \textbf{\texttt{CsgD} Homodimer Validated Against PDB \texttt{5XP0} (15/15 clash-free).} The top model ($\text{ipTM}=0.56$, $\text{pTM}=0.60$, $\min\text{PAE}=3.71~\text{\AA}$) superposes onto the \emph{S.~Typhimurium} receiver-domain crystal structure \texttt{5XP0}~\cite{wen2017} at \textbf{$0.911~\text{\AA}$ monomer C$\alpha$ RMSD} ($132$ residues) and \textbf{$1.173~\text{\AA}$ dimer C$\alpha$ RMSD} ($269$ C$\alpha$ atoms), recovering $21/23$ experimental interface residues across $\alpha1/\alpha5$ (including the putative phosphorylation site \texttt{D59}) while leaving the HTH DNA-binding domains unrestrained without \emph{csgB} promoter DNA.
+  \item \textbf{\texttt{CsgG$_9$:CsgE$_9$} (10/15) and Standalone \texttt{CsgE$_9$} (15/15).} AF3 fails to predict CsgE oligomerization ($\text{ipTM}=0.45$ and $0.16$, $\min\text{PAE} \ge 17.6~\text{\AA}$), whereas cryo-EM maps show CsgE caps CsgG as a nonamer~\cite{zhang2020}, suggesting paired-MSA co-evolutionary signal in AF3 is insufficient for cooperative CsgE self-assembly.
+  \item \textbf{1:1 \texttt{CsgF:CsgB} (15/15).} Unresolved ($\text{ipTM}=0.27$, $\min\text{PAE}=11.12~\text{\AA}$, free \texttt{CsgF} $\text{chain\_ptm}=0.34$), consistent with CsgB anchoring requiring the \texttt{CsgG$_9$}-templated \texttt{CsgF$_9$} collar.
+  \item \textbf{\texttt{CsgA:CsgC} (Part~B).} Fails ensemble reproducibility and places $0/15$ contacts at \texttt{104--112}, prompting a fifth criterion, \textbf{(v) interface reproducibility across seeds}.
+\end{itemize}
+\end{answer}
+
+% ==============================================================================
+% TASK 3B
+% ==============================================================================
+\subsection*{B. Computational Investigation of Protein--Protein Interaction Constraints}
+\addcontentsline{toc}{subsection}{Task 3B. Protein--Protein Interaction Constraints}
+
+\begin{questionbox}
+\noindent\textbf{Context.} Identify a protein that prevents premature fiber assembly prior to export, and investigate sequence constraints governing its interaction with the fiber monomer while redesigning the monomer.
+\end{questionbox}
+
+\begin{answer}
+The dedicated periplasmic inhibitor is \textbf{CsgC} (\texttt{P52107}), selected over \textbf{CsgE} because CsgE acts primarily as a secretion-specificity gate at the CsgG vestibule, whereas CsgC directly arrests premature CsgA amyloid polymerization down to a $1:500$ CsgC:CsgA molar ratio. Evans \emph{et al.}~\cite{evans2015} identified a shared \texttt{D-Q-$\Phi$-X$_{0,1}$-G-K-N-$\zeta$-E} client signature across CsgC substrates (CsgA and $\alpha$-synuclein), mapping in \emph{E.~coli} K-12 CsgA (\texttt{P28307}) to \texttt{104-DQWNGKNSE-112} across R3 and the R3--R4 loop. Because CsgC acts substoichiometrically via electrostatically guided encounters on transient, disordered species~\cite{taylor2016} (and shows zero stable physical edges in STRING~v12.5), a stable 1:1 complex may not exist for AF3 to recover, a premise explicitly tested below.
+\end{answer}
+
+\begin{questionbox}
+\noindent\textbf{1. Design strategy.} Use ProteinMPNN to generate multiple sequence variants of the fiber monomer, focusing on its interaction motif with the assembly inhibitor.
+\end{questionbox}
+
+\begin{answer}
+ProteinMPNN~\cite{dauparas2022} (\texttt{v\_48\_020}, seed 42, $T = 0.2$, \path{scripts/run_proteinmpnn_local.sh}) was run on the mature CsgA backbone (\texttt{AF-P28307-F1}, residues 21--151) across three \texttt{--fixed\_positions\_jsonl} regimes (40 designs total, Table~\ref{tab:mpnn_runs}).
+
+\begin{table}[htbp]
+\color{answerblue}
+\centering
+\caption{Executed ProteinMPNN (\texttt{v\_48\_020}) designs on mature CsgA (131 aa).}
+\label{tab:mpnn_runs}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{4.0cm} c c c c Y}
+\toprule
+\textbf{Regime} & \textbf{$N$} & \textbf{Recovery} & \textbf{Mutations} & \textbf{MPNN score} & \textbf{Motif \texttt{104--112} / N22 retained} \\
+\midrule
+Constrained (90 fixed, 41 free) & 20 & 0.27--0.39 & 25--30 & 0.925--1.043 & \textbf{20/20} / 20/20 \\
+Blue-only (122 fixed, 9 free) & 10 & 0.44--0.67 & 3--5 & 0.959--1.049 & \textbf{10/10} / 10/10 \\
+Motif-unlocked (122 fixed, 9 free) & 10 & 0.33 & 6 & 0.972--1.241 & \textbf{0/10} / 10/10 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Because ProteinMPNN optimizes monomer backbone fold stability without CsgC present, unlocking \texttt{104--112} causes $10/10$ designs to substitute exposed residues (\texttt{TQTGSTNST}, \texttt{NQRGSTNST}), confirming that an explicit constraint lock is required to retain this motif. To test mechanistic attribution in AF3 without confounding 25--30 background mutations, two 3-point probes were co-folded, namely \texttt{VarDisrupted} (\texttt{D104A/K109E/E112K}, Red motif) and \texttt{VarPreserved} (\texttt{R95Q/S100G/N132T}, Blue surface).
+\end{answer}
+
+\begin{questionbox}
+\noindent\textbf{2. Sequence constraints.} Develop and implement a rational strategy for fixed, partially constrained, and freely redesignable positions.
+\end{questionbox}
+
+\begin{answer}
+Each residue $i$ of mature CsgA (21--151) received a composite score $C_i \in [0, 1]$ combining three terms.
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Functional Motifs (Hard Lock, $C_i \ge 0.95$).} Positions \texttt{21--42} (N22 translocation signal) and \texttt{104--112} (\texttt{DQWNGKNSE}) are locked directly.
+  \item \textbf{Fibril Core Burial (\texttt{8ENQ} chain D rSASA).} Relative SASA distinguishes buried cross-$\beta$ packing ($\text{rSASA} \approx 0.00\text{--}0.03$) from solvent-exposed turns ($\text{rSASA} > 0.50$) using PyMOL~\cite{pymol}. As a connectivity caveat and sensitivity check, protofilament monomer connectivity in \texttt{8ENQ}~\cite{bu2024} is actively debated against a head-to-tail $2_1$ screw-axis model (\texttt{8C50}, Sleutel \emph{et al.}~\cite{sleutel2023,sleutel2025}, reply Bu \emph{et al.}~\cite{bu2025}). rSASA was therefore recomputed in three contexts using Biopython's Shrake--Rupley algorithm~\cite{cock2009,shrake1973} on chain D within the \texttt{8ENQ} 7-mer, chain D in isolation, and the \texttt{AF-P28307-F1} monomer. Across these contexts, \textbf{84--90\% of positions retain their tier}. Interior repeats R2--R4 (\texttt{61--133}) are completely invariant, shifts occur solely on terminal R1/R5 stacking faces, and \texttt{N132}/\texttt{Y151} remain Blue while \texttt{104--112} remain Red in all three models.
+  \item \textbf{Enterobacteriaceae Conservation.} Conservation is measured as identity fraction across \emph{E.~coli} K-12 \texttt{P28307}, \emph{E.~coli} O157:H7 \texttt{Q93U24}, and \emph{Salmonella enterica} serovar Enteritidis \texttt{P0A1E7}.
+\end{enumerate}
+For non-motif residues, $C_i = 0.55\bigl(1 - \min(\text{rSASA}_i/0.65,\,1)\bigr) + 0.45\,\text{cons}_i$ (attenuated by $0.35\times$ for exposed variable sites and \texttt{Y151}), yielding \textbf{Red} ($C_i \ge 0.70$, 90 residues, fixed), \textbf{Yellow} ($0.35 \le C_i < 0.70$, 32 semi-exposed turns), and \textbf{Blue} ($C_i < 0.35$, 9 variable sites \texttt{G53, N65, D67, R95, G98, S100, G121, N132, Y151}), matching BIND's tolerance for C-terminal fusions after \texttt{Y151}~\cite{nguyen2014}.
+\end{answer}
+
+\begin{questionbox}
+\noindent\textbf{3. Structural evaluation.} Predict structures of the variants with the inhibitor using AlphaFold~3 and establish quantitative criteria for preservation vs.\ disruption.
+\end{questionbox}
+
+\begin{answer}
+Pre-registered preservation criteria required $\text{ipTM} \ge 0.55$, motif \texttt{104--112} $\min\text{PAE} < 5.0~\text{\AA}$, motif RMSD $\le 1.5~\text{\AA}$, and maintained \texttt{D104/K109/E112} contacts, whereas disruption required $\Delta\text{ipTM} \le -0.15$ or motif dissociation. All 45 AF3 models (Tables~\ref{tab:af3_results}--\ref{tab:af3_contacts}) invert the expected ordering. \texttt{VarDisrupted} fails disruption ($\Delta\text{ipTM} = -0.08$), while \texttt{VarPreserved} hits $\Delta\text{ipTM} = -0.15$ only via AF3's \texttt{ranking\_score} ($0.8\,\text{ipTM}+0.2\,\text{pTM}+0.5\,\text{fraction\_disordered}$), which elevated \texttt{seed-1\_sample-3} ($\text{ipTM}=0.56$) over \texttt{seed-3\_sample-4} ($\text{ipTM}=0.61$, $\Delta=-0.10$). Across the 15-model ensembles, the three complexes overlap heavily (Mann--Whitney $U$ $p=0.21$ for WT vs.\ \texttt{VarDisrupted}, $p=0.20$ for \texttt{VarDisrupted} vs.\ \texttt{VarPreserved}, and WT \texttt{seed-1} N-terminal mode mean $0.538$ vs.\ \texttt{VarPreserved} $0.538$). Moreover, \textbf{not one residue of \texttt{104--112} contacts CsgC in any of the 45 models} (lying $6.86\text{--}10.28~\text{\AA}$ away in WT). AF3 instead docks CsgC bimodally onto the $\beta$-solenoid ends (\texttt{37--64} and \texttt{130--151}), directly engaging \texttt{N132} ($3.53~\text{\AA}$) and \texttt{Y151}, while the variant poses dock onto the unconverged N22 tail (residues \texttt{21--42} RMSD $23.7\text{--}25.4~\text{\AA}$ in the core \texttt{43--151} frame, whereas the solenoid core itself is reproducible to $0.27\text{--}0.34~\text{\AA}$). Consequently, the WT reference itself fails criteria (iii)--(iv) as a motif-binding model, leaving the preservation/disruption framework without a valid baseline.
+
+\begin{table}[htbp]
+\color{answerblue}
+\centering
+\caption{Executed AlphaFold~3 co-folding of CsgA variants with CsgC (15 models each, $\Delta$ipTM vs.\ WT top $0.71$).}
+\label{tab:af3_results}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{3.3cm} p{1.6cm} p{1.9cm} p{1.05cm} p{1.15cm} p{1.2cm} Y}
+\toprule
+\textbf{Complex} & \textbf{ipTM top (max)} & \textbf{ipTM mean\,$\pm$\,sd} & \textbf{pTM top} & \textbf{Motif PAE} & \textbf{$\Delta$ipTM} & \textbf{Verdict vs.\ criteria} \\
+\midrule
+WT CsgA:CsgC & 0.71 (0.71) & $0.595 \pm 0.071$ & 0.77 & $3.60~\text{\AA}$ & -- & Fails (iii)--(iv) at motif (mean pTM 0.709) \\
+\texttt{VarDisrupted} (\texttt{D104A/K109E/E112K}) & 0.63 (0.64) & $0.559 \pm 0.044$ & 0.73 & $5.00~\text{\AA}$ & $-0.08$ ($-0.07$) & \textbf{Not disrupted}, fails $\Delta \le -0.15$ \\
+\texttt{VarPreserved} (\texttt{R95Q/S100G/N132T}) & 0.56 (0.61) & $0.538 \pm 0.033$ & 0.69 & $6.80~\text{\AA}$ & $-0.15$ ($-0.10$) & \textbf{Ranking artifact} on top rank \\
+\bottomrule
+\end{tabularx}
+\par\smallskip\raggedright\scriptsize\emph{Note.} Motif PAE is the minimum cross-chain predicted aligned error involving residues \texttt{104--112}. PAE quantifies relative-position confidence rather than proximity and can remain low for residues making no direct contact (cf.\ Table~\ref{tab:af3_contacts}). Ensembles overlap across variants (Mann--Whitney $U$ $p=0.21$ for WT vs.\ \texttt{VarDisrupted} and $p=0.20$ for \texttt{VarDisrupted} vs.\ \texttt{VarPreserved}).
+\end{table}
+
+\begin{table}[htbp]
+\color{answerblue}
+\centering
+\caption{Consensus CsgA--CsgC interface from AlphaFold~3 ($\ge 5/15$ models, $5.0~\text{\AA}$ heavy-atom cutoff).}
+\label{tab:af3_contacts}
+\footnotesize
+\begin{tabularx}{\textwidth}{L{3.3cm} Y L{2.4cm} L{3.4cm}}
+\toprule
+\textbf{Complex} & \textbf{Consensus CsgA interface ($\ge 5/15$ models)} & \textbf{Motif \texttt{104--112}} & \textbf{Blue-tier residues contacted} \\
+\midrule
+WT CsgA:CsgC & \texttt{38, 40--41, 43--62} (R1, 5/15) \& \texttt{130--151} (R5, 10/15) & \textbf{0 / 15 models} & \texttt{N132} (10/15), \texttt{Y151} (10/15), \texttt{G53} (5/15) \\
+\texttt{VarDisrupted} & \texttt{38--41, 43--64} only & \textbf{0 / 15 models} & \texttt{G53} (15/15) \\
+\texttt{VarPreserved} & \texttt{37--41, 43--64} only & \textbf{0 / 15 models} & \texttt{G53} (15/15) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+\end{answer}
+
+\begin{questionbox}
+\noindent\textbf{4--7. Visualization, constraint explanation, representative examples, and actual findings.} Present a PyMOL session colored Red--Yellow--Blue, include both representative designs, and discuss actual outcomes.
+\end{questionbox}
+
+\begin{answer}
+Figure~\ref{fig:constraints} renders \path{figures/csga_csgc_constraints.pse} (\path{scripts/render_csga_constraints.py}), mapping $C_i \in [0, 1]$ onto the executed AF3 geometries with an inset showing the WT \texttt{104--112} gap. Both representative variants (\texttt{Var\_Disrupted} and \texttt{Var\_Preserved}) invert expectations because the sequence-constraint map (\texttt{104--112}, Evans signature) and AF3 (bimodal $\beta$-edge docking onto \texttt{37--64} and \texttt{130--151}) disagree on where CsgC binds. Direct \emph{in vivo} evidence against AF3's R5/C-terminal docking mode comes from the BIND screen~\cite{nguyen2014}, in which 6--37~aa cargos (\texttt{MBD}, \texttt{AFP8}, \texttt{SpyTag}) appended after \texttt{Y151} via a \texttt{GSGGSG} linker export and assemble cleanly, whereas N-terminal insertions near \texttt{N22} impair secretion.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/csga_csgc_constraints.png}
+  \caption{CsgA sequence constraints ($C_i$, Blue--Yellow--Red colorbar) mapped onto the executed AlphaFold~3 \texttt{CsgA:CsgC} co-folds (\texttt{figures/csga\_csgc\_constraints.pse}, superposed on CsgA core \texttt{43--151}). Spheres mark CsgA residues within $5.0~\text{\AA}$ of CsgC (pale cyan surface), and sticks highlight \texttt{104-DQWNGKNSE-112} and mutated sites. Shown across the panels are WT (left, ipTM 0.71, R5 edge \texttt{130--151}), \texttt{Var\_Disrupted} (center, ipTM 0.63), and \texttt{Var\_Preserved} (right, ipTM 0.56). The right inset zooms on WT \texttt{104--112}, showing the $6.86\text{--}10.28~\text{\AA}$ gap across all 45 models.}
+  \label{fig:constraints}
+\end{figure}
+\end{answer}
+
+% ==============================================================================
+% TASK 3C
+% ==============================================================================
+\clearpage
+\subsection*{C. Critical Evaluation and Complementary Approaches}
+\addcontentsline{toc}{subsection}{Task 3C. Critical Evaluation and Complementary Approaches}
+
+\begin{questionbox}
+\noindent\textbf{1. What are the fundamental limitations of your computational approach?}
+\end{questionbox}
+
+\begin{answer}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Intrinsically Disordered Ensemble vs.\ Rigid Solenoid Bias.} Periplasmic CsgA is largely disordered before export. In the blind \texttt{CsgG$_9$:CsgF$_9$:CsgA-N22} benchmark, AF3 docks the isolated $22$-aa disordered peptide into its native \texttt{6L7C} pocket in $15/15$ models ($0.57\text{--}1.32~\text{\AA}$), proving AF3 handles short peptide motifs when freed from a rigid core. By contrast, when fed full-length mature \texttt{CsgA}, AF3 pre-folds \texttt{43--151} into a rigid $\beta$-solenoid, both sterically preventing \texttt{N22} pore insertion in \texttt{CsgG$_9$:CsgF$_9$:CsgA} and biasing \texttt{CsgA:CsgC} toward generic $\beta$-edge augmentation (\texttt{37--64}, \texttt{130--151}) rather than transient \texttt{104--112} capture.
+  \item \textbf{Shallow 3-Species Conservation and State Mismatch.} Comparing three closely related Enterobacteriaceae (\emph{E.~coli} K-12, O157:H7, and \emph{S.~enteritidis}) yields near-identical sequences, inflating Red positions ($90/131$) relative to a deep curli family MSA or HMM~\cite{dueholm2012,sleutel2023}. Meanwhile, scoring burial on the mature fibril (\texttt{8ENQ}) marks \texttt{N132} and \texttt{Y151} as Blue despite AF3 placing them at the monomer interface, even though BIND C-terminal fusions after \texttt{Y151} succeed \emph{in vivo}~\cite{nguyen2014}.
+  \item \textbf{Confidence Metrics Are Not $\Delta\Delta G$ (Empirically Calibrated on \texttt{5XP0}).} Within this campaign, $\text{ipTM}=0.56$ corresponded to a $1.173~\text{\AA}$-accurate dimer interface (\texttt{CsgD}/\texttt{5XP0}), demonstrating empirically that $\text{ipTM}$ differences of $0.08\text{--}0.15$ in the $0.5\text{--}0.7$ range carry no reliable information about interface correctness. This explains why the \texttt{VarDisrupted}/\texttt{VarPreserved} ordering (mean shift $-0.036$, within WT spread $\pm 0.071$, $p=0.21$) cannot be interpreted as mutational $\Delta\Delta G$.
+  \item \textbf{ProteinMPNN Soluble-Globular Bias and Missing Periplasmic Kinetics.} ProteinMPNN favors globular packing over repetitive Q/N/G amyloid repeats and cannot enforce $0.9$-nm CsgG pore translocation or $1:500$ substoichiometric kinetics, disulfide state (\texttt{2Y2T}/\texttt{2Y2Y}), and periplasmic proteostasis (Prc~\cite{sugimoto2025}, DegP, CsgE).
+\end{enumerate}
+\end{answer}
+
+\begin{questionbox}
+\noindent\textbf{2. Propose complementary computational and experimental approaches to overcome these limitations and increase confidence.}
+\end{questionbox}
+
+\begin{answer}
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Complementary Computational Methods.} Four direct extensions address these gaps. First, \emph{deep MSA conservation} using Dueholm/Sleutel curli HMMs (166--2,500 homologs~\cite{dueholm2012,sleutel2023}) or ConSurf/ESM-2 site entropy would avoid 3-species over-constraint. Second, \emph{isolated short-motif peptide docking} of disordered \texttt{104--112} onto \texttt{CsgC} (\texttt{2Y2T}/\texttt{2Y2Y}), analogous to the \texttt{CsgA-N22} \texttt{6L7C} benchmark above, with a shallow MSA would avoid $\beta$-solenoid interference. Third, \emph{explicit-solvent MD} comparing binding $\Delta G$ of \texttt{104-DQWNGKNSE-112} vs.\ \texttt{130--151} on oxidized and reduced CsgC (\texttt{2Y2T}/\texttt{2Y2Y})~\cite{taylor2016} would test energetics directly. Fourth, \emph{amyloid and language-model filtering} (\emph{TANGO}, \emph{Waltz}, \emph{Aggrescan3D}, and \emph{ESM-2}) would score aggregation propensity alongside fold stability.
+  \item \textbf{Complementary Experimental Validation.} On the critical path, \emph{$^{15}$N-CsgC NMR Chemical Shift Perturbation (CSP) or HDX-MS} titrating \texttt{2Y2T} with intact CsgA and isolated \texttt{104--112} vs.\ \texttt{130--151} peptides would settle the true interface. In parallel, \emph{ThT aggregation kinetics $\pm$ CsgC} across $1:10$ to $1:500$ titrations and \emph{Congo Red / flow-cytometry library screens} in $\Delta csgA\,\Delta csgC$ vs.\ $\Delta csgA\,csgC^+$ backgrounds would test periplasmic inhibition \emph{in vivo}.
+\end{itemize}
+\end{answer}
+
+\begin{questionbox}
+\noindent\textbf{Documentation and Reproducibility.} Ensure another team member can reproduce, evaluate, and extend the workflow.
+\end{questionbox}
+
+\begin{answer}
+All inputs, scripts, models, software versions, seeds, and editable figures are archived locally in the project repository (summarized in \path{tools_used.md}).
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt]
+  \item \textbf{Visualizations and Editable Diagrams.} \path{scripts/render_curli_connectome.py} produces \path{figures/curli_connectome.pse}, \path{.png}, and \path{.odg}, \path{scripts/render_csga_constraints.py} produces \path{figures/csga_csgc_constraints.pse}, \path{.png}, \path{.odg}, and \path{data/csga_constraint_scores.json}, and \path{figures/string_curli_physical_network.png} and \path{.odg} store the STRING diagram.
+  \item \textbf{Inverse Folding.} \path{ProteinMPNN/} (\texttt{v\_48\_020}, $T=0.2$, seed 42), \path{scripts/prepare_proteinmpnn_constraints.py}, and \path{scripts/run_proteinmpnn_local.sh} generate \path{data/proteinmpnn_*.jsonl} and the 40 FASTA designs in \path{data/mpnn/}.
+  \item \textbf{AlphaFold~3 and Analysis.} Local Singularity AF3 (\texttt{v3.0.0}, 10 complexes, 150 models), \path{scripts/af3_curli_complexes.json}, \path{scripts/prepare_af3_inputs.py}, \path{scripts/run_af3_local.sh}, \path{scripts/analyze_afdb.py}, \path{scripts/analyze_af3_interfaces.py}, and \path{scripts/af3_interface_contacts.py} cover inputs, all $15$-model ensembles, and run logs in \path{data/af3/*}.
+  \item \textbf{Database Archives.} UniProtKB, RCSB PDB, AFDB (\texttt{v6}), STRING~v12.5, and PubMed query outputs are archived under \path{data/afdb/}, \path{data/pdb/}, \path{data/string_curli_*.tsv}, and \path{data/*.json}.
+\end{itemize}
+\end{answer}
+
+\renewcommand{\refname}{References}
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}
